@@ -1,5 +1,9 @@
 # Project Update Notes
 
+## 2026-12-04
+
+- Expanded research positioning to pair **VLA models** with **robot-use agents (RUAs)** for long-horizon manipulation (reflecting dual-track interest across end-to-end VLA policies and agentic robot control, with RSI kept as the long-term goal). Updated homepage (`meta description`, `.side-focus`, `.intro-focus`, hero bio) and synced the GitHub profile README (`MuQY1818/MuQY1818`) plus its light/dark header SVGs (re-subsetting embedded `Newsreader` woff2 from `static/assets/fonts/newsreader-latin.woff2` so all new glyphs render natively) and GitHub account bio. Historical paper descriptions and Noematrix/Tsinghua factual entries remain unchanged.
+
 ## 2026-11-24
 
 - The ChainVLA publication card now uses a muted looping preview like RoboStream and Mind2Act World: `static/assets/videos/chainvla_thumb.mp4` (15.5 s, 640x360, 24 fps, no audio, about 410 KB) cut from the three full-screen rollout shots of the ChainVLA promo video (Put Back Block, Swap Blocks, Rearrange Blocks), with poster `static/assets/img/Papers/thumbs/chainvla_video.jpg`. The card also links to the full video on the project page (`chainvla-web/#video`). The static `chainvla.jpg` thumb is kept but unused. This is a publication-card preview, not the rejected hero video.
