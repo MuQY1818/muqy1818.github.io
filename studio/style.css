@@ -1,0 +1,159 @@
+@font-face {
+    font-family: Newsreader;
+    src: url("../static/assets/fonts/newsreader-latin.woff2");
+    font-display: swap;
+}
+@font-face {
+    font-family: Inter;
+    src: url("../static/assets/fonts/inter-latin.woff2");
+    font-display: swap;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #f3f4f1;
+    color: #334449;
+    font:
+        14px Inter,
+        sans-serif;
+    transition:
+        color 0.7s,
+        background-color 0.7s;
+}
+body.dusk {
+    background: #162733;
+    color: #e9e3da;
+}
+main,
+canvas {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+canvas {
+    touch-action: none;
+    cursor: grab;
+    outline-offset: -4px;
+}
+canvas:active {
+    cursor: grabbing;
+}
+header,
+footer {
+    z-index: 2;
+    position: fixed;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+}
+header {
+    justify-content: space-between;
+    top: max(18px, 3.2vh, env(safe-area-inset-top));
+    padding-inline: clamp(16px, 4vw, 72px);
+    pointer-events: none;
+}
+header > * {
+    pointer-events: auto;
+}
+header a,
+header div,
+button {
+    display: flex;
+    align-items: center;
+}
+header a {
+    gap: 13px;
+    font:
+        500 21px/44px Newsreader,
+        serif;
+}
+a,
+button {
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+button {
+    border: 0;
+    background: none;
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+}
+a:focus-visible,
+button:focus-visible {
+    outline: 1.5px solid;
+    outline-offset: 4px;
+}
+svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.55;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+header a svg {
+    margin-top: -3px;
+}
+footer {
+    bottom: max(3.6vh, env(safe-area-inset-bottom), 14px);
+    justify-content: center;
+    gap: clamp(22px, 4vw, 56px);
+    font-size: clamp(12px, 1.08vw, 15px);
+    pointer-events: none;
+}
+footer a {
+    line-height: 44px;
+    pointer-events: auto;
+    white-space: nowrap;
+}
+footer a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+@media (max-width: 500px) {
+    header a {
+        font-size: 18px;
+        gap: 9px;
+    }
+    footer {
+        gap: 16px;
+        font-size: 11.5px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    body {
+        transition: none;
+    }
+}
+
+/* Match the camera's 155 by 149 framing during the first paint. */
+.static main {
+    background: center / min(100vw, 104.03vh) auto no-repeat url(island.webp);
+}
+/* Keep layout dimensions while WebGL takes over from the still image. */
+.static canvas,
+.static header div {
+    visibility: hidden;
+}
+.close-up canvas {
+    mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(0, 0, 0, 0.12) max(6vh, 50px),
+        black max(14vh, 96px),
+        black calc(100% - max(14vh, 96px)),
+        rgba(0, 0, 0, 0.12) calc(100% - max(6vh, 50px)),
+        transparent
+    );
+}

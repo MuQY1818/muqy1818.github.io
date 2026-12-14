@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <title>Voxel island · Weijue Bu</title>
+        <meta
+            name="description"
+            content="A voxel island by Weijue Bu. Research in robot learning, memory and manipulation."
+        />
+        <link rel="icon" href="../static/assets/favicon.ico" />
+        <link rel="stylesheet" href="style.css" />
+        <link rel="modulepreload" href="vendor/three.module.min.js" />
+    </head>
+    <body class="static">
+        <header>
+            <a href="../" aria-label="Back to Weijue Bu’s homepage"
+                ><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7" /></svg>Weijue Bu</a
+            >
+            <div>
+                <button id="light" title="Change light" aria-label="Change light" aria-pressed="false">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                            d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                        />
+                    </svg>
+                </button>
+                <button id="reset" title="Reset view" aria-label="Reset view">
+                    <svg viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 .4 7M4 3v6h6" /></svg>
+                </button>
+            </div>
+        </header>
+        <main aria-label="Voxel island">
+            <canvas
+                tabindex="0"
+                aria-label="Drag or use arrow keys to orbit. Scroll or pinch to zoom. Double-click to reset."
+            ></canvas>
+        </main>
+        <footer>
+            <a href="https://muqy1818.github.io/chainvla-web/" target="_blank" rel="noopener">ChainVLA</a>
+            <a href="https://robostream123.github.io/" target="_blank" rel="noopener">RoboStream</a>
+            <a href="https://mind2act-world.com/" target="_blank" rel="noopener">Mind2Act World</a>
+        </footer>
+        <script type="module" src="view.js"></script>
+    </body>
+</html>
