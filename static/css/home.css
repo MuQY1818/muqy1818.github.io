@@ -990,3 +990,99 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .awards-more { margin-top: 10px; font-size: .78rem; }
 .awards-more summary { cursor: pointer; color: var(--link); }
 .awards-more .awards { margin-top: 10px; }
+
+/* Tidal Line: a paper railway ticket with a moving train. */
+.ticket {
+    --paper: #faf9f5;
+    display: flex;
+    align-items: center;
+    position: relative;
+    margin-top: 20px;
+    width: 100%;
+    max-width: 328px;
+    height: 76px;
+    color: #284354;
+    text-decoration: none;
+}
+.ticket-face, .ticket-stub {
+    border: 1px solid #cdd5d5;
+    background: var(--paper);
+}
+.ticket-face {
+    flex: 1; height: 100%; display: flex; align-items: center; position: relative;
+    border-radius: 4px 0 0 4px; border-right: 0;
+}
+.ticket:hover { text-decoration: none; color: #203c4d; }
+.ticket-name {
+    display: grid;
+    position: relative;
+    z-index: 1;
+    padding-left: 14px;
+    gap: 7px;
+    font: 500 12.5px/1 Newsreader, Georgia, serif;
+    white-space: nowrap;
+}
+.ticket-name [lang] {
+    font: 500 20px/1.24 "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+    letter-spacing: .16em;
+}
+.ticket-view { position: absolute; right: 0; width: 43%; height: 100%; overflow: hidden; }
+.ticket-stub {
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin-left: auto;
+    border-radius: 0 4px 4px 0;
+    border-left: 1px dashed #b1c1c6;
+    background: #f3f5f2;
+    height: 100%;
+    width: 32px;
+}
+.ticket-stub::before, .ticket-stub::after {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: -1px;
+    width: 8px;
+    height: 5px;
+    background: white;
+    border: 1px solid #d7d9d3;
+    border-top: none;
+    border-radius: 0 0 5px 5px;
+}
+.ticket-stub::after { top: auto; bottom: -1px; transform: rotate(180deg); }
+.ticket-stub svg { width: 16px; height: 16px; transition: transform .45s; }
+@keyframes passing {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(142px); opacity: 1; }
+    51% { transform: translateX(142px); opacity: 0; }
+    52% { transform: translateX(-78px); opacity: 0; }
+    68% { opacity: 1; }
+    100% { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .ticket:is(:hover,:focus-visible) .railcar { animation: passing 3.8s ease-in-out; }
+    .ticket:is(:hover,:focus-visible) .ticket-stub svg { transform: translateX(3px); }
+}
+@media (min-width: 901px) and (max-height: 900px) {
+    .sidebar { position: static; }
+}
+@media (max-width: 900px) {
+    .ticket { margin-top: 16px; height: 84px; }
+    .ticket-view { width: min(52%, calc(100% - 124px)); height: 100%; }
+    .ticket-name { padding-left: 21px; font-size: 14px; }
+}
+
+.boarding {
+    position: fixed; inset: 0; z-index: 999; overflow: hidden;
+    pointer-events: auto; cursor: progress; perspective: 1200px;
+}
+.boarding .paper { position: absolute; inset: 0; background: #f6f6f1; }
+.boarding .ticket { position: absolute; margin: 0; transform-origin: left top; pointer-events: none; }
+.boarding .ticket-stub { transform-origin: left bottom; }
+.boarding .ticket-stub::before, .boarding .ticket-stub::after { background: #f6f6f1; }
+.boarding .ocean { position: absolute; inset: 0; background-position: center; background-size: cover; }
+.boarding .ocean::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg,#0b284459,transparent 22%,transparent 63%,#07233c26 75%,#051b31c4);
+}
