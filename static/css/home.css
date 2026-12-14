@@ -1007,7 +1007,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
     width: 94px;
     height: 94px;
     margin-left: -5px;
-    background: url("../../studio/orbit.webp?v=20261214-drag") 0 0 / 1200% 800% no-repeat;
+    background: url("../../studio/orbit.webp?v=20261214-light") 0 0 / 1200% 800% no-repeat;
     cursor: grab;
     touch-action: pan-y pinch-zoom;
 }

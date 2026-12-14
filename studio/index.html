@@ -9,10 +9,13 @@
             content="A voxel island by Weijue Bu. Research in robot learning, memory and manipulation."
         />
         <link rel="icon" href="../static/assets/favicon.ico" />
-        <link rel="stylesheet" href="style.css?v=20261214-room" />
+        <link rel="stylesheet" href="style.css?v=20261214-light" />
         <link rel="modulepreload" href="vendor/three.module.min.js" />
     </head>
     <body class="static">
+        <script>
+            if (location.hash === "#room") document.body.classList.add("room");
+        </script>
         <header>
             <a id="back" href="../" aria-label="Back to Weijue Bu’s homepage"
                 ><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7" /></svg><span>Weijue Bu</span></a
@@ -81,6 +84,6 @@
                 ></a>
             </article>
         </dialog>
-        <script type="module" src="view.js?v=20261214-room"></script>
+        <script type="module" src="view.js?v=20261214-light"></script>
     </body>
 </html>

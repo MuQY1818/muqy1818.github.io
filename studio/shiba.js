@@ -77,19 +77,33 @@ export function makeShiba(parent) {
     ];
     for (const [row, [width, depth]] of profile.entries()) {
         const y = row - 5;
-        for (let x = -width; x <= width; x++) {
-            const ax = Math.abs(x);
-            const radius = Math.max(1, depth - Math.max(0, ax - width + 2));
-            const cheek = y < -2 || (y === -2 && ax >= 3) || (y === -1 && ax >= 3 && ax <= 7);
-            const fur = y >= 1 || ax < 4 ? honey : ginger;
-            face.put(x, y, -0.5, 1, 1, radius * 2, y < -3 ? biscuit : fur);
-            face.put(x, y, radius, 1, 1, 1, cheek ? cream : fur);
+        // Join the whole crown and cheeks into runs. Internal cube faces
+        // would otherwise leave a dark grid at subpixel sizes.
+        const fur = y >= 1 ? honey : ginger;
+        const core = width - 2;
+        face.put(0, y, -0.5, core * 2 + 1, 1, depth * 2, y < -3 ? biscuit : fur);
+        const center = y < -2 ? 0 : y < 0 ? 2 : core;
+        if (center) face.put(0, y, depth, center * 2 + 1, 1, 1, honey);
+        else face.put(0, y, depth, core * 2 + 1, 1, 1, cream);
+        for (const side of [-1, 1]) {
+            if (center && center < core)
+                face.put((side * (center + core + 1)) / 2, y, depth, core - center, 1, 1, cream);
+            for (let j = 1; j <= 2; j++) {
+                const d = Math.max(1, depth - j);
+                face.put(side * (core + j), y, 0, 1, 1, 2 * d + 1, y < 0 ? cream : fur);
+            }
         }
     }
+    const lids = part(head, 0, 0, 0);
+    const shut = bricks(lids);
+    const eyes = part(head, 0, 0, 0);
+    const open = bricks(eyes);
     for (const s of [-1, 1]) {
-        face.put(s * 3.45, 0.1, 5.62, 2.4, 0.78, 0.4, ink);
-        face.put(s * 4.84, 0.48, 5.62, 0.74, 0.72, 0.4, ink);
-        face.put(s * 2.1, 0.48, 5.62, 0.7, 0.72, 0.4, ink);
+        shut.put(s * 3.45, 0.1, 5.62, 2.4, 0.78, 0.4, ink);
+        shut.put(s * 4.84, 0.48, 5.62, 0.74, 0.72, 0.4, ink);
+        shut.put(s * 2.1, 0.48, 5.62, 0.7, 0.72, 0.4, ink);
+        open.put(s * 3.58, 0.38, 5.63, 1.75, 2.15, 0.43, ink);
+        open.put(s * 3.58 - 0.34, 0.93, 5.89, 0.64, 0.65, 0.1, cream);
         face.put(s * 3.15, 2.5, 5.6, 1.7, 1.2, 0.45, cream);
         face.put(s * 3.15, 3.23, 4.65, 1.38, 0.6, 0.48, cream);
     }
@@ -105,6 +119,8 @@ export function makeShiba(parent) {
         face.put(s * 1.29, -2.5, 7.4, 0.36, 0.35, 0.3, 0x825333);
     }
     face.end();
+    open.end();
+    shut.end();
 
     const ears = [-1, 1].map((s) => {
         const ear = part(head, 5 * s, 4, -0.7);
@@ -127,7 +143,9 @@ export function makeShiba(parent) {
         const alert = Math.sin(Math.PI * Math.min(sincePet / 1.75, 1)) ** 2;
         chest.scale.y = 1 + 0.016 * breath;
         head.position.y = 3.25 + 0.032 * breath + alert * 0.72;
-        head.rotation.x = -0.21 - 0.12 * alert;
+        head.rotation.x = -0.21 - 0.24 * alert;
+        eyes.visible = alert > 0.14 && Math.abs(sincePet - 1.19) > 0.052;
+        lids.visible = !eyes.visible;
         head.rotation.z = -0.16 * alert;
         const twitch = Math.max(0, Math.cos(time * 0.67 - 3)) ** 95;
         ears[0].rotation.z = 0.09 + 0.17 * twitch;

@@ -27,6 +27,10 @@ const stream = (z) => -10 + round(2 * sin((z + 6) / 6));
 export function terrain() {
     const { cell, box, disk, mesh } = grid();
     const heights = new Map();
+    const shore = new Uint8Array(102 * 96);
+    function markLand(x, z) {
+        shore[(z + 48) * 102 + x + 51] = 1;
+    }
     function height(x, z) {
         const k = x * 150 + z;
         if (heights.has(k)) return heights.get(k);
@@ -77,6 +81,7 @@ export function terrain() {
                 cell(x, -1, z, sea[proximity]);
                 continue;
             }
+            markLand(x, z);
             const sand = h < 3;
             const base = choose(stone);
             box(x, -7, z, 1, h + 6, 1, base);
@@ -195,6 +200,8 @@ export function terrain() {
         [-43, -28, 3],
         [23, 37, 2],
     ]) {
+        for (let a = -s; a <= s; a++)
+            for (let b = -s; b <= s; b++) if (hypot(a, b) <= s + 0.33) markLand(x + a, z + b);
         disk(x, -1, z, s, 2, stone[1]);
         disk(x, 1, z, s - 1, 2, stone[3]);
         disk(x, 3, z, max(0, s - 2), 1, grass[1]);
@@ -216,17 +223,10 @@ export function terrain() {
         for (const x of [5, 12]) box(x, y, z, 1, 2, 1, steel);
     }
     for (let z = 17; z < 25; z++) box(7, 8, z, 6, 1, 1, 0xcbbb97);
-    // A narrow mooring quay and a little boat.
+    // Timber quay. The dinghy moves independently of the mooring posts.
     for (let j = 0; j < 12; j++) box(4, 1, 30 + j, 6, 1, 1, j % 3 ? 0xb48554 : 0xc5996b);
     for (let z = 24; z < 31; z++) box(5, 1, z, 5, 1 + max(0, 30 - z), 1, wood);
     for (const z of [30, 34, 38]) for (const x of [4, 9]) box(x, -1, z, 1, 4, 1, 0x664934);
-    for (let z = 31; z < 42; z++) {
-        const w = z < 39 ? 2 : 41 - z;
-        box(14 - w, 0, z, w * 2 + 1, 1, 1, white);
-        if (w > 0) box(15 - w, 0, z, w * 2 - 1, 1, 1, wood);
-    }
-    box(13, 1, 36, 3, 1, 1, white);
-    box(13, 1, 33, 3, 1, 1, 0xc86c44);
     for (let i = 0; i < 7; i++) box(5, 8 - i, 24 + i, 5, 1, 1, 0xb6875a);
     // A grassy lookout with a bench facing the cove.
     for (let i = 0; i < 48; i++) {
@@ -259,17 +259,23 @@ export function terrain() {
         box(x, y + 3, z, 1, 1, 1, 0xffd497);
         cell(x, y + 4, z, steel);
     }
-    observatory({ cell, box, disk });
-    return mesh();
+    observatory({ cell, box });
+    const roof = grid();
+    observatoryRoof(roof);
+    return { land: mesh(), roof: roof.mesh(), shore };
 }
 
-function observatory({ cell, box, disk }) {
+function observatory({ cell, box }) {
     // A white research pavilion, glazed on the sea side.
     box(1, 14, -22, 26, 6, 26, 0x93968b);
     box(0, 20, -23, 28, 1, 29, 0xe8debf);
-    box(2, 21, -21, 24, 12, 23, white);
+    // Leave the pavilion hollow so the furnished interior is visible as the dome lifts.
+    box(2, 21, -21, 1, 10, 24, white);
+    box(2, 21, -21, 24, 10, 1, white);
+    box(25, 21, -21, 1, 10, 24, steel);
+    box(2, 21, -21, 24, 1, 24, 0xbd8c5a);
     box(3, 23, -22, 22, 8, 1, glass);
-    box(2, 21, -2, 24, 11, 5, steel);
+    box(2, 21, 2, 24, 10, 1, steel);
     box(3, 22, 3, 22, 9, 1, glass);
     box(26, 22, -20, 1, 9, 23, glass);
     for (let i = 0; i < 22; i++) {
@@ -283,12 +289,30 @@ function observatory({ cell, box, disk }) {
             cell(i + 3, 22, 3, 0x263b49);
         }
     }
-    for (const x of [2, 9, 20, 25]) box(x, 21, 4, 1, 12, 1, white);
-    for (const z of [-19, -9, 2]) box(27, 21, z, 1, 12, 1, white);
+    for (const x of [2, 9, 20, 25]) box(x, 21, 4, 1, 10, 1, white);
+    for (const z of [-19, -9, 2]) box(27, 21, z, 1, 10, 1, white);
     for (const x of [4, 6]) box(x, 22, 4, 1, 8, 1, wood);
     box(11, 21, 4, 6, 10, 1, 0x956748);
     box(12, 25, 4, 4, 4, 1, 0x334c58);
     cell(16, 23, 5, 0xe8ca94);
+    // Shaded workbench behind the east windows.
+    box(18, 21, -17, 10, 10, 9, 0);
+    box(18, 21, -17, 9, 1, 9, 0x976c4b);
+    box(26, 22, -17, 1, 1, 9, wood);
+    box(26, 30, -17, 1, 1, 9, steel);
+    box(26, 23, -17, 1, 7, 1, steel);
+    box(18, 22, -17, 1, 9, 9, 0x997e61);
+    box(19, 22, -17, 7, 9, 1, 0x486067);
+    for (const z of [-15, -10]) for (const x of [21, 25]) box(x, 22, z, 1, 2, 1, steel);
+    box(21, 24, -15, 5, 1, 6, 0xddc192);
+    box(23, 25, -15, 2, 1, 2, steel);
+    for (let j = 0; j < 4; j++) box(19, 22 + j * 2, -16, 2, 1, 5, wood);
+    for (let j = 0; j < 4; j++) box(6 + j * 5, 22, -22, 1, 9, 1, steel);
+    for (const pos of [5, 10, 15, 20]) box(pos, 24, -22, 1, 1, 1, white);
+}
+
+// A separate shell can lift away without changing the rest of the island mesh.
+function observatoryRoof({ box, disk, cell }) {
     box(0, 31, -23, 29, 1, 29, 0x916d4e);
     box(-1, 32, -24, 31, 2, 31, white);
     box(1, 34, -22, 27, 1, 26, 0x858c8b);
@@ -311,18 +335,4 @@ function observatory({ cell, box, disk }) {
     box(23, 39, -19, 1, 13, 1, steel);
     for (let j = 0; j < 3; j++) box(21, 43 + j * 3, -19, 5, 1, 1, steel);
     cell(23, 52, -19, orange);
-    // Shaded workbench behind the east windows.
-    box(18, 21, -17, 10, 10, 9, 0);
-    box(18, 21, -17, 9, 1, 9, 0x976c4b);
-    box(26, 22, -17, 1, 1, 9, wood);
-    box(26, 30, -17, 1, 1, 9, steel);
-    box(26, 23, -17, 1, 7, 1, steel);
-    box(18, 22, -17, 1, 9, 9, 0x997e61);
-    box(19, 22, -17, 7, 9, 1, 0x486067);
-    for (const z of [-15, -10]) for (const x of [21, 25]) box(x, 22, z, 1, 2, 1, steel);
-    box(21, 24, -15, 5, 1, 6, 0xddc192);
-    box(23, 25, -15, 2, 1, 2, steel);
-    for (let j = 0; j < 4; j++) box(19, 22 + j * 2, -16, 2, 1, 5, wood);
-    for (let j = 0; j < 4; j++) box(6 + j * 5, 22, -22, 1, 9, 1, steel);
-    for (const pos of [5, 10, 15, 20]) box(pos, 24, -22, 1, 1, 1, white);
 }

@@ -108,7 +108,7 @@ header a svg {
 
 /* Match the camera's 155 by 149 framing during the first paint. */
 .static main {
-    background: center / min(100vw, 104.03vh) auto no-repeat url(island.webp);
+    background: center / min(100vw, 104.03vh) auto no-repeat url(island.webp?v=20261214-light);
 }
 /* Keep layout dimensions while WebGL takes over from the still image. */
 .static canvas,
@@ -147,7 +147,7 @@ main.dragging .spot {
     opacity: 0;
 }
 .static.room main {
-    background-image: url(room.webp);
+    background-image: url(room.webp?v=20261214-light);
     background-size: min(100vw, 105.26vh) auto;
 }
 .spot {
@@ -282,6 +282,15 @@ article a svg {
     height: 15px;
 }
 @media (prefers-reduced-motion: no-preference) {
+    header {
+        transition: opacity 0.18s ease;
+    }
+    body.transitioning header {
+        opacity: 0;
+    }
+    body.transitioning header > * {
+        pointer-events: none;
+    }
     dialog[open] {
         animation: reveal 0.2s ease-out;
     }

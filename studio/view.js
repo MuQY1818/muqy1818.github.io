@@ -1,7 +1,9 @@
 import * as T from "./vendor/three.module.min.js";
-import { terrain } from "./island.js";
-import { movingParts } from "./motion.js";
-import { makeRoom } from "./room.js";
+import { lampLight, plinthShadow } from "./light.js?v=20261214-light";
+import { seaSurface } from "./water.js?v=20261214-light";
+import { terrain } from "./island.js?v=20261214-light";
+import { movingParts } from "./motion.js?v=20261214-light";
+import { makeRoom } from "./room.js?v=20261214-light";
 import { objects } from "./objects.js";
 
 const main = document.querySelector("main");
@@ -22,8 +24,8 @@ const spots = objects(
 
 function makeIsland() {
     const scene = new T.Scene();
-    const island = terrain();
-    scene.add(island);
+    const { land, roof, shore } = terrain();
+    scene.add(land, roof);
     const update = movingParts(scene);
     const hemi = new T.HemisphereLight(0xfffcf6, 0xe4ebef, 1.8);
     const sun = new T.DirectionalLight(0xffeed5, 2.45);
@@ -37,11 +39,18 @@ function makeIsland() {
     const fill = new T.DirectionalLight(0xd8efff, 0.69);
     fill.position.set(30, 16, -25);
     scene.add(sun, hemi, fill);
-    const ground = new T.Mesh(new T.PlaneGeometry(370, 370), new T.ShadowMaterial({ opacity: 0.12 }));
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -7.5;
-    ground.receiveShadow = true;
-    scene.add(ground);
+    plinthShadow(scene, 102, 96, -7.05);
+    const sea = seaSurface(scene, shore);
+    const glow = lampLight(scene, [
+        [5.5, 5.5, 38.5, 13, 0.73],
+        [12.5, 11.5, 22.5, 12, 0.66],
+        [-17.5, 24.5, 4.5, 11, 0.63],
+        [21, 26, 4, 18, 0.32],
+        [8, 26, 4, 14, 0.23],
+        [27, 26, -4, 18, 0.3],
+        [26, 26, -14, 11, 0.25],
+        [12, 26, -22, 18, 0.32],
+    ]);
     const lights = new T.Group();
     scene.add(lights);
     for (const [x, y, z] of [
@@ -58,17 +67,20 @@ function makeIsland() {
     }
 
     const noon = new T.Color(0xfffcf6),
-        evening = new T.Color(0x92b0e9);
+        evening = new T.Color(0x83aaf2);
 
     return {
         scene,
-        update(time, dusk) {
+        roof,
+        update(time, dusk, angle, pitch) {
             hemi.color.copy(noon).lerp(evening, dusk);
-            hemi.intensity = 1.8 - 0.84 * dusk;
+            hemi.intensity = 1.8 - 0.87 * dusk;
             sun.intensity = 2.45 - 2.21 * dusk;
-            fill.intensity = 0.69 + 0.21 * dusk;
-            lights.children.forEach((l, i) => (l.intensity = dusk * [48, 70, 17, 13, 14, 16][i]));
+            fill.intensity = 0.69 + 0.28 * dusk;
+            lights.children.forEach((l, i) => (l.intensity = dusk * [68, 74, 27, 10, 21, 25][i]));
 
+            glow(dusk, angle, pitch);
+            sea(time, dusk, angle, pitch);
             update(time, dusk);
         },
     };
@@ -144,12 +156,11 @@ function navigate(instant = false) {
     }
     if (instant || reduce || !renderer || passage) {
         passage = null;
-        main.style.opacity = "";
         inside = toRoom;
         Object.assign(current, inside || !renderer ? initial : outside);
         Object.assign(target, current);
     } else {
-        passage = { start: performance.now(), toRoom };
+        passage = { last: null, elapsed: 0, toRoom, roomView: toRoom ? initial : { ...current } };
     }
     document.body.classList.toggle("transitioning", !!passage);
     present();
@@ -274,6 +285,100 @@ canvas.onkeydown = (e) => {
     }
 };
 
+// One unit in the room is a quarter of an island voxel. Render the interior
+// through a camera in its own coordinates, keeping the same projected depth.
+const roomScale = 0.256;
+const studioCamera = camera.clone();
+const roomOrigin = new T.Vector3();
+const stage = (v, a, b) => smooth(clamp((v - a) / (b - a), 0, 1));
+const lerp = T.MathUtils.lerp;
+function heightOfStudio(angle, pitch) {
+    const depth = 45 * Math.sin(angle) + 35 * Math.cos(angle);
+    const halfHeight = depth * Math.sin(pitch) + 24 * Math.cos(pitch);
+    return Math.max((120 * h) / w, 114, halfHeight * 2.16);
+}
+function frameCamera(angle, pitch, span, x, y, z) {
+    const halfWidth = (span * w) / h / 2;
+    Object.assign(camera, { left: -halfWidth, right: halfWidth, top: span / 2, bottom: -span / 2, zoom: 1 });
+    const r = 260 * Math.cos(pitch);
+    camera.position.set(x + Math.sin(angle) * r, y + 260 * Math.sin(pitch), z + Math.cos(angle) * r);
+    camera.lookAt(x, y, z);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+}
+function drawWorld(world, lens, angle, pitch) {
+    world.update(time, dusk, angle, pitch);
+    renderer.render(world.scene, lens);
+}
+function throughRoof(progress) {
+    const end = passage.roomView;
+    const delta = outside.angle - end.angle;
+    const arc = Math.atan2(Math.sin(delta), Math.cos(delta));
+    const pivot = stage(progress, 0, 0.48);
+    const focus = stage(progress, 0, 0.66);
+    // Keep window parallax continuous after any number of whole turns outside.
+    const angle = end.angle + arc * (1 - pivot);
+    const pitch = lerp(outside.pitch, end.pitch, pivot);
+    const wide = Math.max((155 * h) / w, 149) / outside.zoom;
+    const close = (roomScale * heightOfStudio(end.angle, end.pitch)) / end.zoom;
+    const span = wide * Math.pow(close / wide, stage(progress, 0.015, 0.997));
+    // The roof slides clear first, then the island drops below the newly exposed room.
+    // At a steep pitch, a vertical lift projects to fewer pixels. Clear the
+    // far corner and the wind turbine before culling the island, even in portrait.
+    const vertical = Math.cos(end.pitch);
+    const clearance = 48 + (76 * Math.sin(end.pitch) + close * 0.6) / vertical;
+    const rise =
+        stage(progress, 0.365, 0.94) * 115 + stage(progress, 0.49, 0.89) * Math.max(0, clearance - 115);
+    roomOrigin.set(14, 22.07 + rise, -9);
+    frameCamera(angle, pitch, span, 14 * focus, lerp(13, 22.07 + 17 * roomScale, focus) + rise, -9 * focus);
+    if (progress < 0.9) {
+        const lift = Math.max(135, (24 + close * 0.6) / vertical);
+        island.roof.position.y = rise + stage(progress, 0.18, 0.69) * lift;
+        drawWorld(island, camera, angle, pitch);
+    }
+    if (progress > 0.18) {
+        studioCamera.copy(camera);
+        studioCamera.position.sub(roomOrigin).divideScalar(roomScale);
+        studioCamera.near /= roomScale;
+        studioCamera.far /= roomScale;
+        studioCamera.zoom = roomScale;
+        studioCamera.updateProjectionMatrix();
+        drawWorld(room, studioCamera, angle, pitch);
+    }
+}
+function paint(now) {
+    renderer?.clear();
+    if (passage) {
+        // Don't skip the lift on slow first shader compilation or after changing tabs.
+        passage.elapsed += Math.min(80, now - (passage.last ?? now));
+        passage.last = now;
+        const t = clamp(passage.elapsed / 1120, 0, 1);
+        const progress = passage.toRoom ? t : 1 - t;
+        if (t < 1) {
+            throughRoof(progress);
+            dirty = true;
+            return;
+        }
+        inside = passage.toRoom;
+        Object.assign(current, inside ? initial : outside);
+        Object.assign(target, current);
+        passage = null;
+        document.body.classList.remove("transitioning");
+        present();
+    }
+    const { angle, pitch, zoom } = current;
+    const span = inside ? heightOfStudio(angle, pitch) : Math.max((155 * h) / w, 149);
+    frameCamera(angle, pitch, span / zoom, 0, inside ? 17 : 13, 0);
+    if (renderer) {
+        island.roof.position.y = 0;
+        drawWorld(inside ? room : island, camera, angle, pitch);
+        if (!renderer) return;
+        document.body.classList.remove("static");
+        document.body.classList.toggle("close-up", zoom > 1.14);
+    }
+    spots.position(w, h, angle);
+}
+
 function render(now) {
     pending = false;
     if (document.hidden || !w || !h) return;
@@ -292,57 +397,12 @@ function render(now) {
     }
     dusk += (Number(night) - dusk) * (reduce ? 1 : 1 - Math.exp(-dt * 5));
     dirty = diff > 0.0002 || Math.abs(Number(night) - dusk) > 0.001;
-    let approach = 0;
-    if (passage) {
-        const t = clamp((now - passage.start) / 740, 0, 1);
-        if (t >= 0.45 && inside !== passage.toRoom) {
-            inside = passage.toRoom;
-            Object.assign(current, inside ? initial : outside);
-            Object.assign(target, current);
-            present();
-        }
-        approach = t < 0.45 ? smooth(t / 0.45) : 1 - smooth((t - 0.45) / 0.55);
-        main.style.opacity = 1 - smooth(clamp((approach - 0.38) / 0.6, 0, 1));
-        if (t === 1) {
-            passage = null;
-            document.body.classList.remove("transitioning");
-            main.style.opacity = "";
-            spots.show(inside, false, !!renderer);
-        }
-        dirty = true;
+    try {
+        paint(now);
+    } catch (error) {
+        still(error);
+        return;
     }
-    const { angle, pitch } = current;
-    // Leave room for the two far corners when looking steeply down into the studio.
-    const projectedHalfHeight =
-        (45 * Math.sin(angle) + 35 * Math.cos(angle)) * Math.sin(pitch) + 24 * Math.cos(pitch);
-    const span = inside
-        ? Math.max((120 * h) / w, 114, projectedHalfHeight * 2.16)
-        : Math.max((155 * h) / w, 149);
-    const wide = (span * w) / h;
-    Object.assign(camera, { left: -wide * 0.5, right: wide * 0.5, top: span * 0.5, bottom: -span * 0.5 });
-    const r = 260 * Math.cos(pitch);
-    const x = inside ? 0 : 14 * approach,
-        y = inside ? 17 : 13 + 15 * approach,
-        z = inside ? 0 : -6 * approach;
-    camera.position.set(x + Math.sin(angle) * r, y + 260 * Math.sin(pitch), z + Math.cos(angle) * r);
-    camera.lookAt(x, y, z);
-    camera.zoom = current.zoom * (1 + approach * (inside ? 0.24 : 1.2));
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
-    if (renderer) {
-        const world = inside ? room : island;
-        world.update(time, dusk);
-        try {
-            renderer.render(world.scene, camera);
-        } catch (e) {
-            still(e);
-            return;
-        }
-        if (!renderer) return;
-        document.body.classList.remove("static");
-        document.body.classList.toggle("close-up", current.zoom > 1.14);
-    }
-    spots.position(w, h, angle);
     if (renderer && (!reduce || dirty)) schedule();
 }
 function still(error) {
@@ -364,6 +424,8 @@ try {
         antialias: true,
         powerPreference: "high-performance",
     });
+    renderer.setClearColor(0x000000, 0);
+    renderer.autoClear = false;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     island = makeIsland();

@@ -1,7 +1,9 @@
+import { seascape } from "./seascape.js?v=20261214-light";
+import { lampLight, contactShadows, plinthShadow } from "./light.js?v=20261214-light";
 import * as T from "./vendor/three.module.min.js";
 import { grid, bricks } from "./voxel.js";
 import { makeBench } from "./bench.js";
-import { makeShiba } from "./shiba.js";
+import { makeShiba } from "./shiba.js?v=20261214-light";
 
 const cream = 0xf5e6ca,
     pine = 0xe0af78,
@@ -136,75 +138,6 @@ function architecture({ box, cell, disk }) {
         const a = (i * Math.PI) / 12;
         cell(Math.round(13 * Math.cos(a)), 0, 11 + Math.round(13 * Math.sin(a)), 0xb2c1a6);
     }
-}
-
-// A layer of unlit, stepped scenery in each window. It never blocks the sun.
-function coastline(scene, side) {
-    const layer = side ? at(scene, -44.1, 13, 28) : at(scene, -26, 14, -34.1);
-    if (side) layer.rotation.y = Math.PI / 2;
-    const width = side ? 27 : 39,
-        height = side ? 23 : 22;
-    const day = bricks(layer),
-        late = bricks(layer);
-    function strip(x, y, z, w, h, a, b) {
-        day.put(x + w / 2, y + h / 2, z, w, h, 0.07, a);
-        late.put(x + w / 2, y + h / 2, z + 0.018, w, h, 0.07, b);
-    }
-    strip(0, 0, 0, width, height, 0x96cee3, 0x455d82);
-    strip(0, 10, 0.08, width, 6, 0xb9dfeb, 0x6b7d9f);
-    strip(0, 9, 0.16, width, 3, 0xffefd3, 0xd1a48b);
-    strip(0, 0, 0.23, width, 9, 0x5eacb4, 0x355567);
-    strip(0, 7, 0.31, width, 2, 0x8cccd0, 0x4c737f);
-    for (let x = 0; x < width; x++) {
-        const k = side ? x : width - 1 - x;
-        const h = Math.max(0, Math.round(1.5 + 1.7 * Math.cos(k * 0.34) + 1.55 * Math.cos(k * 0.15 + 1)));
-        if (h) strip(x, 9, 0.28, 1, h, 0x82adb6, 0x505974);
-        if (k < 9) strip(x, 6, 0.39, 1, Math.round((9 - k) * 0.85), 0x4e8e88, 0x344b58);
-    }
-    for (const [x, y, l] of [
-        [8, 18, 7],
-        [5, 17, 11],
-        [0, 17, 4],
-        [19, 14, 6],
-        [21, 15, 2],
-        [30, 19, 6],
-        [31, 20, 2],
-    ]) {
-        if (x + l <= width) strip(x, y, 0.3, l, 1, 0xfffbeb, 0x75819a);
-    }
-    for (const [x, y] of [
-        [2, 4],
-        [10, 1],
-        [12, 7],
-        [20, 5],
-        [22, 3],
-        [27, 2],
-        [32, 5],
-    ]) {
-        if (x + 3 <= width) strip(x, y, 0.47, 3, 0.38, 0xc6eae0, 0x89a4aa);
-    }
-    // Sailboat at the horizon.
-    if (!side) {
-        strip(10, 6, 0.55, 5, 0.65, 0x9c673d, 0x212e46);
-        for (let i = 0; i < 4; i++) strip(10 + i, 7 + i, 0.55, 4 - i, 1, ivory, 0xcbb99e);
-    }
-    for (const [x, y] of [
-        [2, 21],
-        [5, 15],
-        [15, 20],
-        [18, 18],
-        [26, 17],
-        [35, 15],
-    ]) {
-        if (x < width) late.put(x, y, 0.6, 0.34, 0.34, 0.12, ivory);
-    }
-    day.end(true);
-    const stars = late.end(true);
-    stars.material.transparent = true;
-    return (dusk) => {
-        stars.material.opacity = dusk;
-        stars.visible = dusk > 0.001;
-    };
 }
 
 function furnishings(room) {
@@ -349,27 +282,25 @@ function furnishings(room) {
     furniture.end();
     lit.end(true);
     const lamp = shade.end();
-    return (dusk) => {
+    // A thin wisp over the coffee, built out of the same small blocks as the keys.
+    const steam = new T.InstancedMesh(
+        new T.BoxGeometry(),
+        new T.MeshBasicMaterial({ color: 0xfff5d9, transparent: true, opacity: 0.32, depthWrite: false }),
+        12,
+    );
+    steam.frustumCulled = false;
+    room.add(steam);
+    const m = new T.Matrix4();
+    return (dusk, t) => {
+        for (let i = 0; i < steam.count; i++) {
+            const u = (t * 0.33 + i / steam.count) % 1;
+            const size = 0.45 * Math.sin(u * Math.PI);
+            const x = 6 + u * 0.93 + 0.39 * Math.sin(t * -2 + u * 8);
+            steam.setMatrixAt(i, m.makeScale(size, size * 1.42, size).setPosition(x, 13.8 + u * 5.48, -21));
+        }
+        steam.instanceMatrix.needsUpdate = true;
         lamp.material.emissive.setRGB(dusk * 0.92, dusk * 0.48, dusk * 0.13);
     };
-}
-
-// A short, feathered shadow under the cutaway, independent of the height of its walls.
-function baseShadow(scene) {
-    const group = at(scene, 1, -5.01, -0.3);
-    const surface = new T.PlaneGeometry();
-    const ink = new T.MeshBasicMaterial({
-        color: 0x38291e,
-        opacity: 0.022,
-        transparent: true,
-        depthWrite: false,
-    });
-    for (let i = 0; i < 12; i++) {
-        const layer = new T.Mesh(surface, ink);
-        layer.scale.set(90 + i * 0.96, 70 + i * 0.96, 1);
-        layer.rotation.x = -Math.PI / 2;
-        group.add(layer);
-    }
 }
 
 export function makeRoom() {
@@ -377,24 +308,73 @@ export function makeRoom() {
     const cells = grid();
     architecture(cells);
     scene.add(cells.mesh());
-    const back = coastline(scene, false),
-        west = coastline(scene, true);
+    const back = seascape(scene, false),
+        west = seascape(scene, true);
     const lamp = furnishings(scene);
-    baseShadow(scene);
+    plinthShadow(scene, 90, 70, -5.05);
+    contactShadows(
+        scene,
+        0.042,
+        [0, 0, 90, 70],
+        [
+            [-39, -12, 15, 29, 0.42],
+            [-36, 16, 16, 24, 0.42],
+            [-17, -21, 18, 18, 0.38],
+            [5, -23, 14, 18, 0.3],
+            [-7, -9.6, 12, 10, 0.45],
+            [-7, -9, 6, 5, 0.34],
+            [26, -12, 19, 16, 0.32],
+            [34, -12, 9, 12, 0.42],
+            [17, -12, 4, 12, 0.32],
+            [-24, 24, 7, 6, 0.48],
+            [35, 23, 10, 9, 0.45],
+            [35, 23, 6, 6, 0.33],
+            [0, 11, 23, 22, 0.41],
+            [-36, 0, 9, 8, 0.48],
+        ],
+    );
+    contactShadows(
+        scene,
+        1.022,
+        [0, 11, 25, 21],
+        [
+            [0, 12, 12, 8, 0.48],
+            [4, 15, 6, 4, 0.42],
+            [-3, 12, 6, 4, 0.32],
+        ],
+    );
+    contactShadows(
+        scene,
+        11.034,
+        [-7, -22, 36, 14],
+        [
+            [6, -21, 3.5, 2.9, 0.45],
+            [-7, -23, 13, 6, 0.28],
+            [-19, -19, 6, 4, 0.32],
+            [6, -26, 4, 4, 0.4],
+        ],
+    );
+    const glow = lampLight(scene, [
+        [-24, 21, 24, 24, 0.48],
+        [-17.7, 18.5, -24, 13, 0.53],
+        [-7, 18, -22, 25, 0.25, 0x72d4f9],
+        [-32, 28, -12, 16, 0.34],
+        [27, 31, -27, 18, 0.38],
+    ]);
     const work = makeBench(at(scene, 27, 0, -12));
     const bed = at(scene, 1, 1, 12);
     bed.scale.setScalar(1.12);
     const pup = makeShiba(bed);
-    const hemi = new T.HemisphereLight(0xfff7e6, 0xf7dbc1, 1.62);
-    const sun = new T.DirectionalLight(0xffe6c5, 2.5);
-    sun.position.set(-90, 78, 32);
+    const hemi = new T.HemisphereLight(0xfce9dc, 0xf7dbc1, 1.62);
+    const sun = new T.DirectionalLight(0xffe6b8, 2.5);
+    sun.position.set(-90, 66, 10);
     sun.castShadow = true;
     sun.shadow.mapSize.setScalar(matchMedia("(pointer: coarse)").matches ? 1024 : 2048);
     Object.assign(sun.shadow.camera, { left: -69, right: 69, bottom: -69, top: 69, near: 15, far: 220 });
     sun.shadow.normalBias = 0.045;
     sun.shadow.bias = -0.00006;
     sun.shadow.camera.updateProjectionMatrix();
-    const fill = new T.DirectionalLight(0xe8faff, 1.17);
+    const fill = new T.DirectionalLight(0xe2f0ff, 1.17);
     fill.position.set(35, 60, 70);
     scene.add(hemi, sun, fill);
     const lamps = [
@@ -405,24 +385,25 @@ export function makeRoom() {
         [-6, 16, -20, 25],
         [7, 15, 14, 72],
     ].map(([x, y, z, power], i) => {
-        const l = new T.PointLight(i === 4 ? 0x9ae2ff : 0xffbb6a, 0, 47, 1.44);
+        const l = new T.PointLight(i === 4 ? 0x9ae2ff : 0xffc47a, 0, 47, 1.44);
         l.position.set(x, y, z);
         scene.add(l);
         return { l, power };
     });
-    const day = new T.Color(0xfff7e6),
-        blue = new T.Color(0x8ba9df);
+    const day = new T.Color(0xfce9dc),
+        blue = new T.Color(0x94b9ff);
     let petAt = -10;
-    function update(t, dusk) {
-        back(dusk);
-        west(dusk);
+    function update(t, dusk, angle, pitch) {
+        back(t, dusk, angle, pitch);
+        west(t, dusk, angle, pitch);
+        glow(dusk, angle, pitch);
         pup(t, t - petAt);
         work(t, dusk);
-        lamp(dusk);
+        lamp(dusk, t);
         hemi.color.copy(day).lerp(blue, dusk);
-        hemi.intensity = 1.62 - 1.1 * dusk;
-        sun.intensity = 2.5 - 2.33 * dusk;
-        fill.intensity = 1.17 - 1.11 * dusk;
+        hemi.intensity = 1.22 - 0.53 * dusk;
+        sun.intensity = 4.0 - 3.72 * dusk;
+        fill.intensity = 1.13 - 0.94 * dusk;
         for (const { l, power } of lamps) l.intensity = power * (0.04 + 0.96 * dusk);
     }
     return {
