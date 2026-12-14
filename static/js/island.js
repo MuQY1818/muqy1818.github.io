@@ -1,28 +1,47 @@
-// Forty orthographic views, rendered from the actual island. No WebGL on the homepage.
+// 9 × 5 views from the island camera, ordered left to right over a 40° arc.
 (() => {
-    const link = document.querySelector(".studio-link");
-    if (!link || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const model = link.querySelector(".miniature");
-    let target = 0,
-        frame = 0,
-        id;
-    function draw() {
-        frame += (target - frame) * 0.17;
-        const i = (Math.round(frame) + 40) % 40;
-        model.style.backgroundPosition = ((i % 8) * 100) / 7 + "% " + Math.floor(i / 8) * 25 + "%";
-        if (Math.abs(frame - target) > 0.05) id = requestAnimationFrame(draw);
-        else id = null;
+    const model = document.querySelector(".studio-link .miniature");
+    if (!model) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const center = 22;
+    let target = center, lead = center, frame = center, last = 0, pending = null;
+
+    function draw(now) {
+        // Ease both ends of the movement, independent of the display refresh rate.
+        const dt = Math.max(0, Math.min(now - last, 50));
+        last = now;
+        const ease = 1 - Math.exp(-dt / (target === center ? 58 : 40));
+        lead += (target - lead) * ease;
+        frame += (lead - frame) * ease;
+        if (Math.abs(lead - target) + Math.abs(frame - target) < 0.05) {
+            frame = lead = target;
+            pending = null;
+        } else {
+            pending = requestAnimationFrame(draw);
+        }
+        const i = Math.round(frame);
+        model.style.backgroundPosition = (i % 9) * 12.5 + "% " + Math.floor(i / 9) * 25 + "%";
     }
-    function turn(n) {
-        target = n;
-        if (!id) id = requestAnimationFrame(draw);
+
+    function turn(next) {
+        target = next;
+        if (pending !== null || frame === target) return;
+        last = performance.now();
+        pending = requestAnimationFrame(draw);
     }
-    link.addEventListener("pointermove", (e) => {
-        if (e.pointerType === "touch") return;
-        const rect = link.getBoundingClientRect();
-        turn(((e.clientX - rect.left) / rect.width - 0.5) * 32);
+
+    model.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch" || motion.matches) return;
+        const rect = model.getBoundingClientRect();
+        const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        turn(Math.round(x * 2 * center));
     });
-    link.addEventListener("pointerleave", () => turn(0));
-    link.addEventListener("focus", () => turn(4));
-    link.addEventListener("blur", () => turn(0));
+    model.addEventListener("pointerleave", () => turn(center));
+    model.addEventListener("pointercancel", () => turn(center));
+    motion.addEventListener("change", () => {
+        if (pending !== null) cancelAnimationFrame(pending);
+        pending = null;
+        frame = lead = target = center;
+        model.style.removeProperty("background-position");
+    });
 })();
