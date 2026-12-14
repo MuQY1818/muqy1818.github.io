@@ -1,5 +1,19 @@
 [
   {
+    "slug": "macbot-mlx",
+    "title": "What takes 165 ms in a robot policy?",
+    "date": "2026-12-13",
+    "tags": ["VLA", "Apple silicon", "Inference"],
+    "excerpt": "A breakdown of vision, prefix processing and action generation in a π0.5 replay on an M5 Pro."
+  },
+  {
+    "slug": "chainvla-memory",
+    "title": "What should a robot remember between two predictions?",
+    "date": "2026-12-13",
+    "tags": ["VLA", "Memory", "Robotics"],
+    "excerpt": "In a put-back task, the robot needs to remember where an object started and which motion it was about to finish."
+  },
+  {
     "slug": "exam-template",
     "title": "机考模板",
     "date": "2026-07-24",

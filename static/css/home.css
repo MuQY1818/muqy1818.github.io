@@ -500,37 +500,23 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 
 .project {
     display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: 56px minmax(0, 1fr);
     gap: 18px;
-    padding: 18px 20px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--bg);
+    padding: 6px 0;
 }
-
-.project-icon img {
-    display: block;
-    width: 64px;
-    max-width: 100%;
-    height: auto;
-}
-
+.project + .project { border-top: 1px solid var(--line); padding-top: 22px; }
+.project-icon img { display: block; width: 100%; height: auto; }
 .project-title {
-    margin: 0 0 6px;
-    font-family: "Newsreader", Georgia, "Times New Roman", serif;
-    font-size: 1.08rem;
-    font-weight: 500;
-    line-height: 1.4;
+    margin: 0 0 3px;
+    font: 500 1.18rem/1.4 "Newsreader", Georgia, serif;
 }
-
 .project-title a { color: var(--ink-strong); }
-.project-description { margin: 0 0 8px; font-size: .86rem; }
-.project-meta { margin: 0 0 6px; font-size: .8rem; color: var(--muted); }
-.project-links { margin: 0; font-size: .8rem; }
+.project-description { margin: 0 0 5px; font-size: .88rem; }
+.project-links { margin: 0; font-size: .82rem; }
+.project-links a { white-space: nowrap; }
 
-@media (max-width: 480px) {
-    .project { grid-template-columns: 48px minmax(0, 1fr); gap: 10px 14px; padding: 16px; }
-    .project-icon img { width: 48px; }
+@media (max-width: 540px) {
+    .project { grid-template-columns: 36px minmax(0, 1fr); gap: 8px 12px; }
     .project-body { display: contents; }
     .project-title { align-self: center; margin: 0; }
     .project-body p { grid-column: 1 / -1; margin: 0; }
