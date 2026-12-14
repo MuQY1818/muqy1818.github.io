@@ -9,13 +9,13 @@
             content="A voxel island by Weijue Bu. Research in robot learning, memory and manipulation."
         />
         <link rel="icon" href="../static/assets/favicon.ico" />
-        <link rel="stylesheet" href="style.css?v=20261214-island" />
+        <link rel="stylesheet" href="style.css?v=20261214-room" />
         <link rel="modulepreload" href="vendor/three.module.min.js" />
     </head>
     <body class="static">
         <header>
-            <a href="../" aria-label="Back to Weijue Bu’s homepage"
-                ><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7" /></svg>Weijue Bu</a
+            <a id="back" href="../" aria-label="Back to Weijue Bu’s homepage"
+                ><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7" /></svg><span>Weijue Bu</span></a
             >
             <div>
                 <button id="light" title="Change light" aria-label="Change light" aria-pressed="false">
@@ -36,7 +36,51 @@
                 tabindex="0"
                 aria-label="Drag or use arrow keys to orbit. Scroll or pinch to zoom. Double-click to reset."
             ></canvas>
+            <button id="enter" class="spot" aria-label="Enter studio" hidden></button>
+            <button
+                class="spot"
+                data-paper="mind2act"
+                aria-label="Mind2Act World"
+                aria-haspopup="dialog"
+                hidden
+            ></button>
+            <button
+                class="spot"
+                data-paper="robostream"
+                aria-label="RoboStream"
+                aria-haspopup="dialog"
+                hidden
+            ></button>
+            <button
+                class="spot"
+                data-paper="chainvla"
+                aria-label="ChainVLA"
+                aria-haspopup="dialog"
+                hidden
+            ></button>
         </main>
-        <script type="module" src="view.js"></script>
+        <dialog aria-labelledby="paper-title">
+            <article>
+                <div class="paper-heading">
+                    <h1 id="paper-title"></h1>
+                    <button aria-label="Close" autofocus>
+                        <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></svg>
+                    </button>
+                </div>
+                <video
+                    muted
+                    loop
+                    playsinline
+                    controls
+                    preload="none"
+                    aria-label="Research demonstration"
+                ></video>
+                <p></p>
+                <a target="_blank" rel="noopener"
+                    >View project <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></svg
+                ></a>
+            </article>
+        </dialog>
+        <script type="module" src="view.js?v=20261214-room"></script>
     </body>
 </html>

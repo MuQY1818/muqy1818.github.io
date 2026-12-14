@@ -123,3 +123,179 @@ header a svg {
         black max(14vh, 96px)
     );
 }
+
+[hidden] {
+    display: none !important;
+}
+main {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+main.pointing canvas {
+    cursor: pointer;
+}
+main.dragging canvas,
+main.dragging .spot {
+    cursor: grabbing;
+}
+body.transitioning main {
+    pointer-events: none;
+}
+body.transitioning .spot,
+main.dragging .spot {
+    opacity: 0;
+}
+.static.room main {
+    background-image: url(room.webp);
+    background-size: min(100vw, 105.26vh) auto;
+}
+.spot {
+    position: absolute;
+    z-index: 1;
+    transform: translate(-50%, -50%);
+    touch-action: none;
+    width: 36px;
+    height: 36px;
+    transition: opacity 0.18s;
+    border-radius: 50%;
+}
+.spot::before {
+    content: "";
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fffdf4;
+    box-shadow:
+        0 1px 4px #16211cc9,
+        0 0 0 3px #1b292839,
+        0 0 0 4px #fffdf4bf;
+    transition: transform 0.16s;
+}
+.spot::after {
+    content: attr(aria-label);
+    position: absolute;
+    bottom: 100%;
+    width: max-content;
+    padding: 6px 11px;
+    font:
+        500 15px/1.2 Newsreader,
+        Georgia,
+        serif;
+    letter-spacing: 0.01em;
+    color: #314142;
+    background: #fffef7;
+    box-shadow: 0 2px 13px #1a282622;
+    border-radius: 4px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.16s;
+}
+.spot.active::before,
+.spot:focus-visible::before {
+    transform: scale(1.22);
+}
+.spot.active::after,
+.spot:focus-visible::after {
+    opacity: 1;
+}
+.spot:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -4px;
+}
+.spot.edge-right::after {
+    right: 0;
+}
+.spot.edge-left::after {
+    left: 0;
+}
+.spot.above::after {
+    bottom: auto;
+    top: 100%;
+}
+dialog {
+    color: inherit;
+    background: #fcfcf8;
+    width: min(490px, 92vw);
+    max-width: none;
+    max-height: 90dvh;
+    padding: 0;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 24px 80px #10181840;
+}
+.dusk dialog {
+    background: #1d3440;
+}
+dialog::backdrop {
+    background: #14202157;
+    backdrop-filter: blur(5px);
+}
+article {
+    padding: 16px clamp(16px, 3vw, 25px) 23px;
+}
+.paper-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.paper-heading button {
+    margin-right: -10px;
+}
+h1 {
+    font:
+        500 clamp(25px, 5vw, 32px) / 1.15 Newsreader,
+        Georgia,
+        serif;
+    margin: 0;
+    letter-spacing: -0.03em;
+}
+video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16/9;
+    object-fit: contain;
+    border-radius: 4px;
+    background: #16232a;
+}
+article p {
+    font:
+        400 15px/1.5 system-ui,
+        sans-serif;
+    margin: 17px 0;
+}
+article a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font:
+        500 17px Newsreader,
+        Georgia,
+        serif;
+    border-bottom: 1px solid;
+    padding: 3px 0;
+}
+article a svg {
+    width: 15px;
+    height: 15px;
+}
+@media (prefers-reduced-motion: no-preference) {
+    dialog[open] {
+        animation: reveal 0.2s ease-out;
+    }
+    @keyframes reveal {
+        from {
+            opacity: 0;
+            transform: translateY(7px);
+        }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .spot,
+    .spot::before,
+    .spot::after {
+        transition: none;
+    }
+}
