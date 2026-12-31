@@ -94,6 +94,8 @@
                     I study how robots keep track of a task while reacting to changes in the world.
                     I work on vision-language-action (VLA) policies and <b>robot-use agents (RUAs)</b>,
                     with a focus on memory, real-time control and learning from interaction.
+                    In <a href="#pub-chunkresume">ChunkResume</a>, I study how a robot can change its plan
+                    without repeating movements it has already made.
                 </p>
                 <p>
                     I am an <b>Embodied AI Algorithm Intern</b> at
@@ -114,8 +116,8 @@
                     <li>
                         <span class="theme-no">01</span>
                         <h3 class="theme-title">Execution state across action chunks</h3>
-                        <p class="theme-q">Keeping a fast, chunked VLA policy aware of task progress and of the motion it was in the middle of.</p>
-                        <p class="theme-papers"><a href="#pub-chainvla">ChainVLA</a> · under review, co-first</p>
+                        <p class="theme-q">How can a robot carry task progress and ongoing motion from one action chunk to the next?</p>
+                        <p class="theme-papers"><a href="#pub-chunkresume">ChunkResume</a> · first author &nbsp; / &nbsp; <a href="#pub-chainvla">ChainVLA</a> · co-first</p>
                     </li>
                     <li>
                         <span class="theme-no">02</span>
@@ -144,6 +146,25 @@
                     <a href="https://scholar.google.com/citations?user=GHxEFRYAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
                 </div>
                 <div class="publication-group">
+                <article id="pub-chunkresume" class="pub pub-featured pub-video" data-topic="robotics">
+                    <div class="pub-media">
+                        <span aria-hidden="true" class="pub-badge pub-badge-muted">arXiv 2026</span>
+                        <a class="pub-thumb" href="https://muqy1818.github.io/chunkresume/#real" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                            <video src="static/assets/videos/chunkresume_thumb.mp4" data-preview-label="ChunkResume: picking cubes from a moving turntable"
+                                   poster="static/assets/img/Papers/thumbs/chunkresume.jpg"
+                                   width="640" height="360" data-preview-video muted loop playsinline preload="metadata"></video>
+                        </a>
+                    </div>
+                    <div class="pub-body">
+                        <h4 class="pub-title"><a href="https://muqy1818.github.io/chunkresume/" target="_blank" rel="noopener">Resume, Don't Restart: Replanning without Progress Regression in Action-Chunked Robot Policies</a></h4>
+                        <p class="pub-description">ChunkResume aligns consecutive action chunks so a robot can skip repeated commands when it replans, without retraining the policy.</p>
+                        <p class="pub-authors"><b>Weijue Bu</b>, Jingfeng Zhang, Jilong Wang, Qiheng Lyu, Xingjun Ma</p>
+                        <div class="pub-meta">
+                        <span class="venue-chip venue-plain">arXiv 2026 · First author</span>
+                        <span class="pub-links"><a href="https://muqy1818.github.io/chunkresume/" target="_blank" rel="noopener">Project Page</a> · <a href="https://github.com/MuQY1818/chunkresume" target="_blank" rel="noopener">Code</a> · <a href="https://arxiv.org/abs/2612.46317" target="_blank" rel="noopener">arXiv</a> · <a href="https://muqy1818.github.io/chunkresume/#real" target="_blank" rel="noopener">Video</a></span>
+                        </div>
+                    </div>
+                </article>
                 <article id="pub-chainvla" class="pub pub-featured pub-video" data-topic="robotics">
                     <div class="pub-media">
                         <span aria-hidden="true" class="pub-badge pub-badge-muted">Under review</span>
@@ -309,6 +330,7 @@
             <section class="section" id="news">
                 <h2>News</h2>
                 <ul class="news">
+                    <li><time datetime="2026-12">2026.12</time><p>Released <a href="https://muqy1818.github.io/chunkresume/" target="_blank" rel="noopener">ChunkResume</a>, with the <a href="https://arxiv.org/abs/2612.46317" target="_blank" rel="noopener">paper</a> and <a href="https://github.com/MuQY1818/chunkresume" target="_blank" rel="noopener">code</a>.</p></li>
                     <li><time datetime="2026-11">2026.11</time><p><b>Mind2Act World</b> is now on <a href="https://arxiv.org/abs/2611.26444" target="_blank" rel="noopener">arXiv</a>, with benchmark code on <a href="https://github.com/Mind2Act/Mind2Act_World" target="_blank" rel="noopener">GitHub</a>.</p></li>
                     <li><time datetime="2026-11">2026.11</time><p>Released <a href="https://muqy1818.github.io/macbot/">macbot</a> for running LeRobot policies on Apple silicon.</p></li>
                     <li><time datetime="2026-10">2026.10</time><p>Joined <a href="https://www.noematrix.ai/" target="_blank" rel="noopener">Noematrix</a> as an <b>Embodied AI Algorithm Intern</b>.</p></li>
